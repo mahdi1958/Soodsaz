@@ -116,7 +116,26 @@ button{border:0;border-radius:12px;padding:12px 20px;font:700 14px "Vazirmatn",T
           <div class="field"><label for="balconyWidth">عرض بالکن (متر)</label><input type="number" id="balconyWidth" min="0" step="any" placeholder="عرض بالکن"></div>
           <div class="field full"><label for="storageAreaInput">مساحت انباری هر واحد (مترمربع)</label><input type="number" id="storageAreaInput" min="0" step="any" placeholder="متراژ انباری هر واحد"></div>
           <div class="field"><label for="staircaseArea">مساحت راه‌پله (مترمربع)</label><input type="number" id="staircaseArea" min="0" step="any" placeholder="مساحت راه‌پله"></div>
-          <div class="field"><label for="floors">تعداد کل طبقات</label><input type="number" id="floors" min="1" step="1" placeholder="شامل زیرزمین و پارکینگ"></div>
+          <div class="field full">
+            <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <input type="checkbox" id="hasSetbackFloors" style="width:17px;height:17px;margin:0;accent-color:var(--primary)">
+              ساختمان دارای طبقه عقب‌روی است
+            </label>
+            <div id="setbackOptions" style="display:none">
+              <label for="setbackCount">تعداد طبقات عقب‌روی</label>
+              <select id="setbackCount">
+                <option value="1">یک طبقه</option>
+                <option value="2">دو طبقه</option>
+                <option value="3">سه طبقه</option>
+              </select>
+              <div id="setbackAreaFields" class="fields" style="margin-top:12px"></div>
+            </div>
+          </div>
+          <div class="field full" id="normalFloorsField">
+            <label for="floors" id="floorsLabel">تعداد کل طبقات</label>
+            <input type="number" id="floors" min="2" step="1" placeholder="شامل زیرزمین و پارکینگ">
+            <div class="hint" id="floorsHint">تعداد طبقات را با احتساب زیرزمین و پارکینگ وارد کنید.</div>
+          </div>
           <div class="field"><label for="parkingPercent">درصد مساحت پارکینگ از زمین</label><input type="number" id="parkingPercent" min="0" max="100" step="any" placeholder="۰ تا ۱۰۰ درصد"></div>
           <div class="field"><label for="basementPercent">درصد مساحت زیرزمین از زمین</label><input type="number" id="basementPercent" min="0" max="100" step="any" placeholder="۰ تا ۱۰۰ درصد"></div>
         </div>
@@ -172,7 +191,7 @@ button{border:0;border-radius:12px;padding:12px 20px;font:700 14px "Vazirmatn",T
   <div class="footer">محاسبه‌گر سود و زیان ساخت · تمامی مبالغ به تومان</div>
 </div>
 <script>
-const ids = ["length","width","edges","setback","density","parkingPercent","basementPercent","floors","landPrice","constructionCost","salePrice","balconyLength","balconyWidth","storageAreaInput","staircaseArea","municipalityCost"];
+const baseIds = ["length","width","edges","setback","density","parkingPercent","basementPercent","landPrice","constructionCost","salePrice","balconyLength","balconyWidth","storageAreaInput","staircaseArea","municipalityCost"];
 const numberFormat = new Intl.NumberFormat("fa-IR",{maximumFractionDigits:2});
 const moneyFormat = new Intl.NumberFormat("fa-IR",{maximumFractionDigits:2});
 function val(id){ return parseFloat(document.getElementById(id).value); }
@@ -180,13 +199,31 @@ function fmt(n){ return numberFormat.format(n); }
 function money(n){ return moneyFormat.format(n); }
 function row(label,value,unit="مترمربع"){return `<div class="result-row"><span>${label}</span><strong>${fmt(value)} ${unit}</strong></div>`;}
 function moneyRow(label,value){return `<div class="result-row"><span>${label}</span><strong>${money(value)} تومان</strong></div>`;}
+function updateSetbackFields(){
+  const enabled = document.getElementById("hasSetbackFloors").checked;
+  const count = parseInt(document.getElementById("setbackCount").value,10);
+  document.getElementById("setbackOptions").style.display = enabled ? "block" : "none";
+  document.getElementById("floorsLabel").textContent = enabled ? "تعداد طبقات عادی بدون عقب‌روی (به‌جز زیرزمین و پارکینگ)" : "تعداد کل طبقات";
+  document.getElementById("floorsHint").textContent = enabled
+    ? "تعداد طبقات عادی را وارد کنید؛ طبقات عقب‌روی جداگانه محاسبه می‌شوند."
+    : "تعداد طبقات را با احتساب زیرزمین و پارکینگ وارد کنید.";
+  const host = document.getElementById("setbackAreaFields");
+  if(!enabled){host.innerHTML="";return;}
+  host.innerHTML = Array.from({length:count},(_,i)=>`<div class="field"><label for="setbackFloorArea${i+1}">مساحت ناخالص طبقه عقب‌روی ${numberFormat.format(i+1)} (مترمربع)</label><input type="number" id="setbackFloorArea${i+1}" min="0" step="any" placeholder="مساحت ناخالص طبقه"></div>`).join("");
+}
+document.getElementById("hasSetbackFloors").addEventListener("change",updateSetbackFields);
+document.getElementById("setbackCount").addEventListener("change",updateSetbackFields);
+updateSetbackFields();
 function calculate(){
+  const hasSetback = document.getElementById("hasSetbackFloors").checked;
+  const setbackCount = hasSetback ? parseInt(document.getElementById("setbackCount").value,10) : 0;
+  const ids = [...baseIds, "floors", ...Array.from({length:setbackCount},(_,i)=>"setbackFloorArea"+(i+1))];
   const values = {};
   for(const id of ids){ values[id] = id==="edges" ? parseInt(document.getElementById(id).value,10) : val(id); }
   const missing = ids.filter(id => !Number.isFinite(values[id]));
   const notice = document.getElementById("notice");
   if(missing.length){notice.textContent="لطفاً تمام ورودی‌ها را تکمیل کنید.";notice.style.display="block";return;}
-  if(values.length<=0 || values.width<=0 || values.floors<2 || values.density<0 || values.density>100 || values.parkingPercent<0 || values.parkingPercent>100 || values.basementPercent<0 || values.basementPercent>100 || ids.some(id=>id!=="edges" && values[id]<0)){
+  if(values.length<=0 || values.width<=0 || values.floors<(hasSetback?1:2) || !Number.isInteger(values.floors) || values.density<0 || values.density>100 || values.parkingPercent<0 || values.parkingPercent>100 || values.basementPercent<0 || values.basementPercent>100 || ids.some(id=>id!=="edges" && values[id]<0) || (hasSetback && Array.from({length:setbackCount},(_,i)=>values["setbackFloorArea"+(i+1)]).some(a=>!Number.isFinite(a) || a<=0))){
     notice.textContent="لطفاً مقادیر را بررسی کنید؛ طول و عرض زمین باید مثبت، تعداد طبقات حداقل ۲ و درصدها بین صفر تا ۱۰۰ باشند.";
     notice.style.display="block";return;
   }
@@ -201,10 +238,13 @@ function calculate(){
   const basementArea = landArea * (basementPercent / 100);
   const balconyArea = balconyLength * balconyWidth;
   const storageArea = storageAreaInput;
-  const aboveGroundFloors = floors - 2;
-  const perFloorArea = setbackArea + densityArea + balconyArea + storageArea - staircaseArea;
-  const totalFloorsArea = ((perFloorArea - storageArea + staircaseArea) * aboveGroundFloors) + parkingArea + basementArea;
-  const usefulArea = perFloorArea * aboveGroundFloors;
+  const normalAboveGroundFloors = hasSetback ? floors : floors - 2;
+  const perFloorGrossArea = setbackArea + densityArea + balconyArea;
+  const perFloorArea = perFloorGrossArea + storageArea - staircaseArea;
+  const individualSetbackAreas = hasSetback ? Array.from({length:setbackCount},(_,i)=>values["setbackFloorArea"+(i+1)]) : [];
+  const setbackGrossArea = individualSetbackAreas.reduce((sum,a)=>sum+a,0);
+  const totalFloorsArea = (perFloorGrossArea * normalAboveGroundFloors) + setbackGrossArea + parkingArea + basementArea;
+  const usefulArea = (perFloorArea * normalAboveGroundFloors) + individualSetbackAreas.reduce((sum,a)=>sum+(a+storageArea-staircaseArea),0);
   const totalLandCost = landArea * landPrice;
   const constructionOnlyCost = totalFloorsArea * constructionCost;
   const totalConstructionCost = constructionOnlyCost + totalLandCost + municipalityCost;
@@ -222,7 +262,9 @@ function calculate(){
   document.getElementById("areaRows").innerHTML=[
     row("مساحت زمین",landArea),row("مساحت پیش‌آمدگی",setbackArea),row("مساحت تراکم مجاز",densityArea),
     row("مساحت بالکن",balconyArea),row("مساحت انباری هر واحد",storageArea),row("مساحت راه‌پله",staircaseArea),
-    row("مساحت مفید هر طبقه",perFloorArea),row("مساحت پارکینگ",parkingArea),row("مساحت زیرزمین",basementArea),
+    row("مساحت ناخالص هر طبقه عادی",perFloorGrossArea),row("مساحت مفید هر طبقه عادی",perFloorArea),
+    ...individualSetbackAreas.map((a,i)=>row("مساحت ناخالص طبقه عقب‌روی "+numberFormat.format(i+1),a)),
+    row("تعداد طبقات عادی",normalAboveGroundFloors,"طبقه"),row("تعداد طبقات عقب‌روی",setbackCount,"طبقه"),row("مساحت پارکینگ",parkingArea),row("مساحت زیرزمین",basementArea),
     row("مساحت کل طبقات",totalFloorsArea),row("مساحت مفید کل",usefulArea)
   ].join("");
   document.getElementById("financialRows").innerHTML=[
@@ -240,6 +282,7 @@ function exportPDF(){
   if (window.AndroidBridge && AndroidBridge.printPage) { AndroidBridge.printPage(); } else { window.print(); }
 }
 function resetResults(){
+  updateSetbackFields();
   document.getElementById("notice").style.display="none";
   document.getElementById("empty").style.display="block";
   document.getElementById("resultContent").style.display="none";
