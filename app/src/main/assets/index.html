@@ -126,6 +126,7 @@ button{border:0;border-radius:12px;padding:12px 20px;font:700 14px "Vazirmatn",T
           <div class="field full"><label for="landPrice">قیمت هر مترمربع زمین (تومان)</label><input type="number" id="landPrice" min="0" step="any" placeholder="قیمت خرید هر مترمربع"></div>
           <div class="field full"><label for="constructionCost">هزینه ساخت هر مترمربع (تومان)</label><input type="number" id="constructionCost" min="0" step="any" placeholder="هزینه ساخت هر مترمربع"></div>
           <div class="field full"><label for="salePrice">قیمت فروش هر مترمربع (تومان)</label><input type="number" id="salePrice" min="0" step="any" placeholder="قیمت فروش هر مترمربع"></div>
+          <div class="field full"><label for="municipalityCost">هزینه شهرداری کل ساختمان (تومان)</label><input type="number" id="municipalityCost" min="0" step="any" placeholder="مثلاً ۲۵٬۰۰۰٬۰۰۰٬۰۰۰"><div class="hint">مبلغ کلی برای کل پروژه، نه به‌ازای هر مترمربع</div></div>
         </div>
         <div class="actions">
           <button class="primary" type="submit">محاسبه سود و زیان <span aria-hidden="true">←</span></button>
@@ -171,7 +172,7 @@ button{border:0;border-radius:12px;padding:12px 20px;font:700 14px "Vazirmatn",T
   <div class="footer">محاسبه‌گر سود و زیان ساخت · تمامی مبالغ به تومان</div>
 </div>
 <script>
-const ids = ["length","width","edges","setback","density","parkingPercent","basementPercent","floors","landPrice","constructionCost","salePrice","balconyLength","balconyWidth","storageAreaInput","staircaseArea"];
+const ids = ["length","width","edges","setback","density","parkingPercent","basementPercent","floors","landPrice","constructionCost","salePrice","balconyLength","balconyWidth","storageAreaInput","staircaseArea","municipalityCost"];
 const numberFormat = new Intl.NumberFormat("fa-IR",{maximumFractionDigits:2});
 const moneyFormat = new Intl.NumberFormat("fa-IR",{maximumFractionDigits:2});
 function val(id){ return parseFloat(document.getElementById(id).value); }
@@ -190,7 +191,7 @@ function calculate(){
     notice.style.display="block";return;
   }
   notice.style.display="none";
-  const {length,width,edges,setback,density,parkingPercent,basementPercent,floors,landPrice,constructionCost,salePrice,balconyLength,balconyWidth,storageAreaInput,staircaseArea}=values;
+  const {length,width,edges,setback,density,parkingPercent,basementPercent,floors,landPrice,constructionCost,salePrice,balconyLength,balconyWidth,storageAreaInput,staircaseArea,municipalityCost}=values;
   const landArea = length * width;
   let setbackArea = 0;
   if(edges===1){ setbackArea = setback * width; }
@@ -205,7 +206,8 @@ function calculate(){
   const totalFloorsArea = ((perFloorArea - storageArea + staircaseArea) * aboveGroundFloors) + parkingArea + basementArea;
   const usefulArea = perFloorArea * aboveGroundFloors;
   const totalLandCost = landArea * landPrice;
-  const totalConstructionCost = totalFloorsArea * constructionCost + totalLandCost;
+  const constructionOnlyCost = totalFloorsArea * constructionCost;
+  const totalConstructionCost = constructionOnlyCost + totalLandCost + municipalityCost;
   const totalSale = usefulArea * salePrice;
   const totalProfit = totalSale - totalConstructionCost;
   const profitPercentage = (totalProfit / totalConstructionCost) * 100;
@@ -224,7 +226,8 @@ function calculate(){
     row("مساحت کل طبقات",totalFloorsArea),row("مساحت مفید کل",usefulArea)
   ].join("");
   document.getElementById("financialRows").innerHTML=[
-    moneyRow("هزینه زمین",totalLandCost),moneyRow("هزینه کل ساخت (با زمین)",totalConstructionCost),
+    moneyRow("هزینه زمین",totalLandCost),moneyRow("هزینه عملیات ساخت",constructionOnlyCost),
+    moneyRow("هزینه شهرداری کل ساختمان",municipalityCost),moneyRow("هزینه کل پروژه (ساخت + زمین + شهرداری)",totalConstructionCost),
     moneyRow("مبلغ فروش کل",totalSale),moneyRow("سود خالص",totalProfit)
   ].join("");
   document.getElementById("empty").style.display="none";
