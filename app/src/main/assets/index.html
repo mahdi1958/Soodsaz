@@ -2,291 +2,114 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>محاسبه‌گر سود و زیان ساخت</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سودساز | محاسبه‌گر سود و زیان ساخت</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
-:root{
-  --bg:#f3f6fb;--surface:#fff;--ink:#172338;--muted:#718096;
-  --line:#e5ebf3;--primary:#315efb;--primary-dark:#2448d8;
-  --teal:#0d9488;--green:#087f5b;--red:#c2414b;
-  --shadow:0 12px 35px rgba(31,51,82,.07);--radius:20px;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Vazirmatn",Tahoma,sans-serif;line-height:1.8}
-.page{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
-.hero{position:relative;overflow:hidden;border-radius:26px;padding:30px 34px;color:#fff;background:linear-gradient(125deg,#172b54,#315efb 72%,#6385ff);box-shadow:0 18px 40px rgba(49,94,251,.2)}
-.hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid rgba(255,255,255,.13);border-radius:50%;left:-65px;top:-130px;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025)}
-.hero-content{position:relative;z-index:1}
-.eyebrow{font-size:12px;font-weight:700;letter-spacing:.3px;opacity:.78}
-h1{font-size:clamp(23px,4vw,32px);margin:4px 0 3px;font-weight:800}
-.hero p{margin:0;color:rgba(255,255,255,.78);font-size:14px}
-.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);gap:22px;margin-top:22px;align-items:start}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:23px}
-.panel-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.panel-icon{width:40px;height:40px;border-radius:13px;background:#edf2ff;color:var(--primary);display:grid;place-items:center;font-size:19px}
-.panel-head h2{font-size:17px;margin:0;font-weight:800}
-.panel-head small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
-.section-title{font-size:13px;font-weight:800;color:#52627a;margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 14px}
-.field{min-width:0}
-.field.full{grid-column:1/-1}
+:root{--bg:#f3f6fb;--ink:#172338;--muted:#718096;--line:#e5ebf3;--blue:#315efb;--green:#087f5b;--red:#c2414b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Vazirmatn,Tahoma,sans-serif;line-height:1.8}
+.page{max-width:1100px;margin:auto;padding:20px}.hero{background:linear-gradient(125deg,#172b54,#315efb);color:white;padding:25px;border-radius:22px}
+h1{font-size:27px;margin:0} .hero p{margin:3px 0 0;color:#dce5ff}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:18px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 28px #1f33520d}
+h2{font-size:17px;margin:0 0 14px}.section{font-weight:800;color:#52627a;border-bottom:1px solid var(--line);padding-bottom:7px;margin:18px 0 12px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}.full{grid-column:1/-1}
 label{display:block;font-size:12px;color:#52627a;font-weight:600;margin-bottom:5px}
-input,select{width:100%;height:44px;border:1px solid #dce4ef;border-radius:11px;background:#fbfcfe;padding:0 12px;color:var(--ink);font:500 14px "Vazirmatn",Tahoma,sans-serif;outline:none;transition:.18s}
-input:focus,select:focus{border-color:#7795ff;background:#fff;box-shadow:0 0 0 3px rgba(49,94,251,.1)}
-input::placeholder{color:#a4afbd}
-.hint{font-size:10px;color:#8995a5;margin-top:3px}
-.actions{display:flex;gap:10px;margin-top:22px}
-button{border:0;border-radius:12px;padding:12px 20px;font:700 14px "Vazirmatn",Tahoma,sans-serif;cursor:pointer;transition:.18s}
-.primary{flex:1;color:#fff;background:var(--primary);box-shadow:0 7px 16px rgba(49,94,251,.2)}
-.primary:hover{background:var(--primary-dark);transform:translateY(-1px)}
-.secondary{background:#f0f3f8;color:#52627a}
-.results-panel{position:sticky;top:18px}
-.empty{border:1px dashed #cbd5e1;border-radius:15px;padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;background:#fafcff}
-.empty .symbol{font-size:30px;display:block;margin-bottom:6px}
-.result-content{display:none}
-.summary{border-radius:16px;padding:17px;color:#fff;background:linear-gradient(125deg,#087f70,#13a58f);margin-bottom:15px}
-.summary.negative{background:linear-gradient(125deg,#a83245,#dc5966)}
-.summary-label{font-size:12px;opacity:.85}
-.summary-value{font-size:clamp(21px,3vw,28px);font-weight:800;line-height:1.5;direction:ltr;text-align:right;overflow-wrap:anywhere}
-.summary-foot{font-size:11px;opacity:.82;margin-top:3px}
-.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
-.metric{border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:#fcfdff;min-width:0}
-.metric span{display:block;color:var(--muted);font-size:11px}
-.metric strong{display:block;font-size:15px;font-weight:800;overflow-wrap:anywhere;line-height:1.7}
-.metric.profit strong{color:var(--green)}
-.metric.loss strong{color:var(--red)}
-.result-group{margin-top:17px}
-.result-group h3{font-size:12px;color:#52627a;margin:0 0 7px}
-.result-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #f0f3f7;font-size:12px}
-.result-row span{color:var(--muted)}
-.result-row strong{text-align:left;font-weight:700;direction:ltr;overflow-wrap:anywhere}
-.notice{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff3f1;color:#b42318;font-size:12px}
-.footer{text-align:center;color:#9aa5b4;font-size:11px;margin-top:22px}
-@media(max-width:820px){.layout{grid-template-columns:1fr}.results-panel{position:static}.page{padding:16px 12px 40px}.hero{padding:23px 21px}}
-@media(max-width:480px){.panel{padding:17px}.fields{gap:11px 9px}.fields.single-mobile{grid-template-columns:1fr}.actions button{padding:11px 13px}.metric-grid{gap:8px}.metric{padding:9px}}
-
-@media print{
-  @page{size:A4;margin:14mm}
-  body{background:#fff!important;color:#172338!important}
-  .page{max-width:none;padding:0;margin:0}
-  .hero{background:#172b54!important;color:#fff!important;box-shadow:none;padding:18px 22px;border-radius:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-  .layout{display:block;margin-top:14px}
-  .layout>section:first-child{display:none!important}
-  .results-panel{position:static;box-shadow:none;border:1px solid #dce4ef;padding:18px;break-inside:avoid}
-  #empty{display:none!important}
-  #resultContent{display:block!important}
-  #pdfButton,.footer{display:none!important}
-  .summary,.summary.negative{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-  .metric,.result-row{break-inside:avoid}
-  .result-group{break-inside:avoid}
-}
-
+input,select{width:100%;height:43px;border:1px solid #dce4ef;border-radius:10px;padding:0 10px;background:#fbfcfe;font:14px Vazirmatn,Tahoma}
+input:focus,select:focus{outline:2px solid #cbd7ff;border-color:var(--blue)}
+.checkbox{display:flex;align-items:center;gap:9px}.checkbox input{width:18px;height:18px;accent-color:var(--blue)}
+.hint{font-size:11px;color:#8995a5;margin-top:4px}
+button{border:0;border-radius:11px;padding:11px 18px;font:700 14px Vazirmatn;cursor:pointer}
+.primary{background:var(--blue);color:white;flex:1}.secondary{background:#edf1f7;color:#52627a}
+.actions{display:flex;gap:9px;margin-top:20px}
+.results{position:sticky;top:15px}.empty{padding:25px;text-align:center;border:1px dashed #cbd5e1;border-radius:12px;color:var(--muted)}
+.summary{background:linear-gradient(120deg,#087f70,#13a58f);color:white;padding:16px;border-radius:14px;margin-bottom:12px}.summary.negative{background:linear-gradient(120deg,#a83245,#dc5966)}
+.big{font-size:25px;font-weight:800;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{border:1px solid var(--line);border-radius:11px;padding:10px}.metric span{display:block;color:var(--muted);font-size:11px}.metric strong{font-size:14px;overflow-wrap:anywhere}
+.rows{margin-top:16px}.rows h3{font-size:13px;color:#52627a}.row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #f0f3f7;padding:6px 0;font-size:12px}.row span{color:var(--muted)}.row strong{direction:ltr;text-align:left}
+.notice{display:none;background:#fff0ee;color:#b42318;padding:9px;border-radius:9px;margin-top:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.results{position:static}.page{padding:12px}}
+@media(max-width:430px){.panel{padding:15px}.fields{gap:10px 8px}h1{font-size:22px}}
+@media print{@page{size:A4;margin:12mm}body{background:white}.page{padding:0}.hero{print-color-adjust:exact}.layout{display:block}.layout>section:first-child{display:none}.results{position:static;box-shadow:none}#empty,#pdfButton{display:none!important}#result{display:block!important}}
 </style>
 </head>
-<body>
-<div class="page">
-  <header class="hero">
-    <div class="hero-content">
-      <div class="eyebrow">ابزار برآورد اقتصادی پروژه</div>
-      <h1>محاسبه‌گر سود و زیان ساخت</h1>
-      <p>محاسبه زیربنا، هزینه تمام‌شده، درآمد فروش و سود پروژه ساختمانی</p>
-    </div>
-  </header>
-
-  <main class="layout">
-    <section class="panel">
-      <div class="panel-head">
-        <div class="panel-icon">⌂</div>
-        <div><h2>اطلاعات پروژه</h2><small>مقادیر موردنیاز را وارد کنید</small></div>
-      </div>
-      <form id="calcForm" onsubmit="event.preventDefault();calculate();">
-        <div class="section-title">۱. مشخصات زمین</div>
-        <div class="fields">
-          <div class="field"><label for="length">طول زمین (متر)</label><input type="number" id="length" min="1" step="any" placeholder="مثلاً ۲۰"></div>
-          <div class="field"><label for="width">عرض زمین (متر)</label><input type="number" id="width" min="1" step="any" placeholder="مثلاً ۱۲"></div>
-          <div class="field"><label for="edges">تعداد برهای زمین</label><select id="edges"><option value="1">یک بر</option><option value="2">دو بر (نبش)</option></select></div>
-          <div class="field"><label for="setback">پیش‌آمدگی (متر)</label><input type="number" id="setback" min="0" step="any" placeholder="مقدار پیش‌آمدگی"></div>
-          <div class="field full"><label for="density">درصد تراکم زمین</label><input type="number" id="density" min="0" max="100" step="any" placeholder="عدد بین ۰ تا ۱۰۰"></div>
-        </div>
-
-        <div class="section-title">۲. مشخصات زیربنا و طبقات</div>
-        <div class="fields">
-          <div class="field"><label for="balconyLength">طول بالکن (متر)</label><input type="number" id="balconyLength" min="0" step="any" placeholder="طول بالکن"></div>
-          <div class="field"><label for="balconyWidth">عرض بالکن (متر)</label><input type="number" id="balconyWidth" min="0" step="any" placeholder="عرض بالکن"></div>
-          <div class="field full"><label for="storageAreaInput">مساحت انباری هر واحد (مترمربع)</label><input type="number" id="storageAreaInput" min="0" step="any" placeholder="متراژ انباری هر واحد"></div>
-          <div class="field"><label for="staircaseArea">مساحت راه‌پله (مترمربع)</label><input type="number" id="staircaseArea" min="0" step="any" placeholder="مساحت راه‌پله"></div>
-          <div class="field full">
-            <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-              <input type="checkbox" id="hasSetbackFloors" style="width:17px;height:17px;margin:0;accent-color:var(--primary)">
-              ساختمان دارای طبقه عقب‌روی است
-            </label>
-            <div id="setbackOptions" style="display:none">
-              <label for="setbackCount">تعداد طبقات عقب‌روی</label>
-              <select id="setbackCount">
-                <option value="1">یک طبقه</option>
-                <option value="2">دو طبقه</option>
-                <option value="3">سه طبقه</option>
-              </select>
-              <div id="setbackAreaFields" class="fields" style="margin-top:12px"></div>
-            </div>
-          </div>
-          <div class="field full" id="normalFloorsField">
-            <label for="floors" id="floorsLabel">تعداد کل طبقات</label>
-            <input type="number" id="floors" min="2" step="1" placeholder="شامل زیرزمین و پارکینگ">
-            <div class="hint" id="floorsHint">تعداد طبقات را با احتساب زیرزمین و پارکینگ وارد کنید.</div>
-          </div>
-          <div class="field"><label for="parkingPercent">درصد مساحت پارکینگ از زمین</label><input type="number" id="parkingPercent" min="0" max="100" step="any" placeholder="۰ تا ۱۰۰ درصد"></div>
-          <div class="field"><label for="basementPercent">درصد مساحت زیرزمین از زمین</label><input type="number" id="basementPercent" min="0" max="100" step="any" placeholder="۰ تا ۱۰۰ درصد"></div>
-        </div>
-
-        <div class="section-title">۳. قیمت‌ها و هزینه‌ها</div>
-        <div class="fields">
-          <div class="field full"><label for="landPrice">قیمت هر مترمربع زمین (تومان)</label><input type="number" id="landPrice" min="0" step="any" placeholder="قیمت خرید هر مترمربع"></div>
-          <div class="field full"><label for="constructionCost">هزینه ساخت هر مترمربع (تومان)</label><input type="number" id="constructionCost" min="0" step="any" placeholder="هزینه ساخت هر مترمربع"></div>
-          <div class="field full"><label for="municipalityCost">هزینه شهرداری کل ساختمان (تومان)</label><input type="number" id="municipalityCost" min="0" step="any" placeholder="مثلاً ۲۵٬۰۰۰٬۰۰۰٬۰۰۰"><div class="hint">مبلغ کلی برای کل پروژه، نه به‌ازای هر مترمربع</div></div>
-          <div class="field full"><label for="salePrice">قیمت فروش هر مترمربع (تومان)</label><input type="number" id="salePrice" min="0" step="any" placeholder="قیمت فروش هر مترمربع"></div>
-        </div>
-        <div class="actions">
-          <button class="primary" type="submit">محاسبه سود و زیان <span aria-hidden="true">←</span></button>
-          <button class="secondary" type="reset" onclick="resetResults()">پاک‌کردن</button>
-        </div>
-        <div class="notice" id="notice" role="alert"></div>
-      </form>
-    </section>
-
-    <aside class="panel results-panel">
-      <div class="panel-head">
-        <div class="panel-icon">▤</div>
-        <div><h2>گزارش محاسبات</h2><small>خلاصه عملکرد اقتصادی پروژه</small></div>
-      </div>
-      <div class="empty" id="empty"><span class="symbol">∑</span>پس از تکمیل اطلاعات و انتخاب «محاسبه»، گزارش پروژه در این قسمت نمایش داده می‌شود.</div>
-      <div class="result-content" id="resultContent">
-        <div class="summary" id="profitSummary">
-          <div class="summary-label">سود خالص پروژه</div>
-          <div class="summary-value" id="totalProfit">—</div>
-          <div class="summary-foot">تومان</div>
-        </div>
-        <div class="metric-grid">
-          <div class="metric"><span>درصد سود</span><strong id="profitPercentage">—</strong></div>
-          <div class="metric"><span>مبلغ فروش کل</span><strong id="totalSale">—</strong></div>
-          <div class="metric"><span>هزینه کل پروژه</span><strong id="totalConstructionCost">—</strong></div>
-          <div class="metric"><span>مساحت مفید کل</span><strong id="usefulArea">—</strong></div>
-        </div>
-        <div class="result-group">
-          <h3>جزئیات مساحت‌ها</h3>
-          <div id="areaRows"></div>
-        </div>
-        <div class="result-group">
-          <h3>جزئیات مالی</h3>
-          <div id="financialRows"></div>
-        </div>
-        <div class="actions" id="pdfButton">
-          <button class="primary" type="button" onclick="exportPDF()">دریافت گزارش PDF <span aria-hidden="true">↓</span></button>
-        </div>
-        <div class="hint" id="pdfHint">برای ذخیره یا ارسال گزارش، در پنجره چاپ گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.</div>
-      </div>
-    </aside>
-  </main>
-  <div class="footer">محاسبه‌گر سود و زیان ساخت · تمامی مبالغ به تومان</div>
+<body><div class="page">
+<header class="hero"><h1>محاسبه‌گر سود و زیان ساخت</h1><p>برآورد زیربنا، هزینه تمام‌شده، درآمد فروش و سود پروژه</p></header>
+<main class="layout">
+<section class="panel">
+<h2>اطلاعات پروژه</h2>
+<form id="form" onsubmit="event.preventDefault();calculate()">
+<div class="section">۱. مشخصات زمین</div><div class="fields">
+<div class="field"><label>طول زمین (متر)</label><input id="length" type="number" min="0" step="any"></div>
+<div class="field"><label>عرض زمین (متر)</label><input id="width" type="number" min="0" step="any"></div>
+<div class="field"><label>تعداد برهای زمین</label><select id="edges"><option value="1">یک بر</option><option value="2">دو بر (نبش)</option></select></div>
+<div class="field"><label>پیش‌آمدگی (متر)</label><input id="setback" type="number" min="0" step="any" value="0"></div>
+<div class="field full"><label>درصد تراکم زمین</label><input id="density" type="number" min="0" max="100" step="any"></div>
 </div>
+<div class="section">۲. مشخصات زیربنا و طبقات</div><div class="fields">
+<div class="field"><label>طول بالکن (متر)</label><input id="balconyLength" type="number" min="0" step="any" value="0"></div>
+<div class="field"><label>عرض بالکن (متر)</label><input id="balconyWidth" type="number" min="0" step="any" value="0"></div>
+<div class="field full"><label>مساحت انباری هر واحد (مترمربع)</label><input id="storage" type="number" min="0" step="any" value="0"></div>
+<div class="field full"><label>مساحت راه‌پله و آسانسور (مترمربع)</label><input id="core" type="number" min="0" step="any" value="0"></div>
+<div class="field full">
+<label class="checkbox"><input id="hasSetback" type="checkbox"> ساختمان دارای طبقه عقب‌روی است</label>
+<div id="setbackBox" hidden>
+<label for="setbackCount">تعداد طبقات عقب‌روی</label>
+<select id="setbackCount"><option value="1">یک طبقه</option><option value="2">دو طبقه</option><option value="3">سه طبقه</option></select>
+<div id="setbackInputs" class="fields" style="margin-top:10px"></div>
+</div></div>
+<div class="field full"><label id="floorsLabel" for="floors">تعداد کل طبقات (با احتساب زیرزمین و پارکینگ)</label><input id="floors" type="number" min="1" step="1"></div>
+<div class="field"><label>درصد مساحت پارکینگ از زمین</label><input id="parking" type="number" min="0" max="100" step="any" value="100"></div>
+<div class="field"><label>درصد مساحت زیرزمین از زمین</label><input id="basement" type="number" min="0" max="100" step="any" value="100"></div>
+</div>
+<div class="section">۳. قیمت‌ها و هزینه‌ها</div><div class="fields">
+<div class="field full"><label>قیمت هر مترمربع زمین (تومان)</label><input id="landPrice" type="number" min="0" step="any"></div>
+<div class="field full"><label>هزینه ساخت هر مترمربع (تومان)</label><input id="buildCost" type="number" min="0" step="any"></div>
+<div class="field full"><label>هزینه شهرداری کل ساختمان (تومان)</label><input id="municipality" type="number" min="0" step="any" value="0"><div class="hint">مبلغ کلی برای کل پروژه، نه به‌ازای هر مترمربع</div></div>
+<div class="field full"><label>قیمت فروش هر مترمربع (تومان)</label><input id="salePrice" type="number" min="0" step="any"></div>
+</div>
+<div class="actions"><button class="primary" type="submit">محاسبه سود و زیان</button><button class="secondary" type="reset" onclick="resetView()">پاک‌کردن</button></div>
+<div class="notice" id="notice"></div>
+</form></section>
+<aside class="panel results"><h2>گزارش محاسبات</h2>
+<div id="empty" class="empty">پس از تکمیل اطلاعات و انتخاب «محاسبه»، گزارش پروژه اینجا نمایش داده می‌شود.</div>
+<div id="result" hidden>
+<div class="summary" id="summary"><div>سود خالص پروژه</div><div class="big" id="profit"></div><div>تومان</div></div>
+<div class="metrics"><div class="metric"><span>درصد سود</span><strong id="profitPct"></strong></div><div class="metric"><span>مبلغ فروش کل</span><strong id="saleTotal"></strong></div><div class="metric"><span>هزینه کل پروژه</span><strong id="costTotal"></strong></div><div class="metric"><span>مساحت مفید کل</span><strong id="usefulTotal"></strong></div></div>
+<div class="rows"><h3>جزئیات مساحت‌ها</h3><div id="areaRows"></div></div>
+<div class="rows"><h3>جزئیات مالی</h3><div id="moneyRows"></div></div>
+<div class="actions" id="pdfButton"><button class="primary" type="button" onclick="window.print()">دریافت گزارش PDF</button></div><div class="hint">در پنجره چاپ، گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.</div>
+</div></aside></main><div class="hint" style="text-align:center;margin-top:18px">سودساز · تمامی مبالغ به تومان</div></div>
 <script>
-const baseIds = ["length","width","edges","setback","density","parkingPercent","basementPercent","landPrice","constructionCost","salePrice","balconyLength","balconyWidth","storageAreaInput","staircaseArea","municipalityCost"];
-const numberFormat = new Intl.NumberFormat("fa-IR",{maximumFractionDigits:2});
-const moneyFormat = new Intl.NumberFormat("fa-IR",{maximumFractionDigits:2});
-function val(id){ return parseFloat(document.getElementById(id).value); }
-function fmt(n){ return numberFormat.format(n); }
-function money(n){ return moneyFormat.format(n); }
-function row(label,value,unit="مترمربع"){return `<div class="result-row"><span>${label}</span><strong>${fmt(value)} ${unit}</strong></div>`;}
-function moneyRow(label,value){return `<div class="result-row"><span>${label}</span><strong>${money(value)} تومان</strong></div>`;}
-function updateSetbackFields(){
-  const enabled = document.getElementById("hasSetbackFloors").checked;
-  const count = parseInt(document.getElementById("setbackCount").value,10);
-  document.getElementById("setbackOptions").style.display = enabled ? "block" : "none";
-  document.getElementById("floorsLabel").textContent = enabled ? "تعداد طبقات عادی بدون عقب‌روی (به‌جز زیرزمین و پارکینگ)" : "تعداد کل طبقات";
-  document.getElementById("floorsHint").textContent = enabled
-    ? "تعداد طبقات عادی را وارد کنید؛ طبقات عقب‌روی جداگانه محاسبه می‌شوند."
-    : "تعداد طبقات را با احتساب زیرزمین و پارکینگ وارد کنید.";
-  const host = document.getElementById("setbackAreaFields");
-  if(!enabled){host.innerHTML="";return;}
-  host.innerHTML = Array.from({length:count},(_,i)=>`<div class="field"><label for="setbackFloorArea${i+1}">مساحت ناخالص طبقه عقب‌روی ${numberFormat.format(i+1)} (مترمربع)</label><input type="number" id="setbackFloorArea${i+1}" min="0" step="any" placeholder="مساحت ناخالص طبقه"></div>`).join("");
-}
-document.getElementById("hasSetbackFloors").addEventListener("change",updateSetbackFields);
-document.getElementById("setbackCount").addEventListener("change",updateSetbackFields);
-updateSetbackFields();
+const $=id=>document.getElementById(id), nf=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:2});
+const n=id=>Number($(id).value), fmt=x=>nf.format(x);
+function makeSetbackInputs(){const enabled=$('hasSetback').checked,count=n('setbackCount');$('setbackBox').hidden=!enabled;$('floorsLabel').textContent=enabled?'تعداد طبقات عادی بدون عقب‌روی (به‌جز زیرزمین و پارکینگ)':'تعداد کل طبقات (با احتساب زیرزمین و پارکینگ)';$('setbackInputs').innerHTML=enabled?Array.from({length:count},(_,i)=>`<div class="field"><label for="sf${i+1}">مساحت غیرمفید طبقه عقب‌روی ${fmt(i+1)} + بالکن روباز (مترمربع)</label><input id="sf${i+1}" type="number" min="0" step="any" placeholder="مساحت غیرمفید + بالکن روباز"></div>`).join(''):'';}
+$('hasSetback').addEventListener('change',makeSetbackInputs);$('setbackCount').addEventListener('change',makeSetbackInputs);makeSetbackInputs();
+function addRow(label,value,unit='مترمربع'){return `<div class="row"><span>${label}</span><strong>${fmt(value)} ${unit}</strong></div>`}
+function moneyRow(label,value){return `<div class="row"><span>${label}</span><strong>${fmt(value)} تومان</strong></div>`}
 function calculate(){
-  const hasSetback = document.getElementById("hasSetbackFloors").checked;
-  const setbackCount = hasSetback ? parseInt(document.getElementById("setbackCount").value,10) : 0;
-  const ids = [...baseIds, "floors", ...Array.from({length:setbackCount},(_,i)=>"setbackFloorArea"+(i+1))];
-  const values = {};
-  for(const id of ids){ values[id] = id==="edges" ? parseInt(document.getElementById(id).value,10) : val(id); }
-  const missing = ids.filter(id => !Number.isFinite(values[id]));
-  const notice = document.getElementById("notice");
-  if(missing.length){notice.textContent="لطفاً تمام ورودی‌ها را تکمیل کنید.";notice.style.display="block";return;}
-  if(values.length<=0 || values.width<=0 || values.floors<(hasSetback?1:2) || !Number.isInteger(values.floors) || values.density<0 || values.density>100 || values.parkingPercent<0 || values.parkingPercent>100 || values.basementPercent<0 || values.basementPercent>100 || ids.some(id=>id!=="edges" && values[id]<0) || (hasSetback && Array.from({length:setbackCount},(_,i)=>values["setbackFloorArea"+(i+1)]).some(a=>!Number.isFinite(a) || a<=0))){
-    notice.textContent="لطفاً مقادیر را بررسی کنید؛ طول و عرض زمین باید مثبت، تعداد طبقات حداقل ۲ و درصدها بین صفر تا ۱۰۰ باشند.";
-    notice.style.display="block";return;
-  }
-  notice.style.display="none";
-  const {length,width,edges,setback,density,parkingPercent,basementPercent,floors,landPrice,constructionCost,salePrice,balconyLength,balconyWidth,storageAreaInput,staircaseArea,municipalityCost}=values;
-  const landArea = length * width;
-  let setbackArea = 0;
-  if(edges===1){ setbackArea = setback * width; }
-  else if(edges===2){ setbackArea = setback * (.7*length + width); }
-  const densityArea = landArea * (density / 100);
-  const parkingArea = landArea * (parkingPercent / 100);
-  const basementArea = landArea * (basementPercent / 100);
-  const balconyArea = balconyLength * balconyWidth;
-  const storageArea = storageAreaInput;
-  const normalAboveGroundFloors = hasSetback ? floors : floors - 2;
-  const perFloorGrossArea = setbackArea + densityArea + balconyArea;
-  const perFloorArea = perFloorGrossArea + storageArea - staircaseArea;
-  const individualSetbackAreas = hasSetback ? Array.from({length:setbackCount},(_,i)=>values["setbackFloorArea"+(i+1)]) : [];
-  const setbackGrossArea = individualSetbackAreas.reduce((sum,a)=>sum+a,0);
-  const totalFloorsArea = (perFloorGrossArea * normalAboveGroundFloors) + setbackGrossArea + parkingArea + basementArea;
-  const usefulArea = (perFloorArea * normalAboveGroundFloors) + individualSetbackAreas.reduce((sum,a)=>sum+(a+storageArea-staircaseArea),0);
-  const totalLandCost = landArea * landPrice;
-  const constructionOnlyCost = totalFloorsArea * constructionCost;
-  const totalConstructionCost = constructionOnlyCost + totalLandCost + municipalityCost;
-  const totalSale = usefulArea * salePrice;
-  const totalProfit = totalSale - totalConstructionCost;
-  const profitPercentage = (totalProfit / totalConstructionCost) * 100;
-
-  document.getElementById("totalProfit").textContent=money(totalProfit);
-  document.getElementById("profitPercentage").textContent=fmt(profitPercentage)+"٪";
-  document.getElementById("totalSale").textContent=money(totalSale);
-  document.getElementById("totalConstructionCost").textContent=money(totalConstructionCost);
-  document.getElementById("usefulArea").textContent=fmt(usefulArea)+" مترمربع";
-  const summary=document.getElementById("profitSummary");
-  summary.classList.toggle("negative",totalProfit<0);
-  document.getElementById("areaRows").innerHTML=[
-    row("مساحت زمین",landArea),row("مساحت پیش‌آمدگی",setbackArea),row("مساحت تراکم مجاز",densityArea),
-    row("مساحت بالکن",balconyArea),row("مساحت انباری هر واحد",storageArea),row("مساحت راه‌پله",staircaseArea),
-    row("مساحت ناخالص هر طبقه عادی",perFloorGrossArea),row("مساحت مفید هر طبقه عادی",perFloorArea),
-    ...individualSetbackAreas.map((a,i)=>row("مساحت ناخالص طبقه عقب‌روی "+numberFormat.format(i+1),a)),
-    row("تعداد طبقات عادی",normalAboveGroundFloors,"طبقه"),row("تعداد طبقات عقب‌روی",setbackCount,"طبقه"),row("مساحت پارکینگ",parkingArea),row("مساحت زیرزمین",basementArea),
-    row("مساحت کل طبقات",totalFloorsArea),row("مساحت مفید کل",usefulArea)
-  ].join("");
-  document.getElementById("financialRows").innerHTML=[
-    moneyRow("هزینه زمین",totalLandCost),moneyRow("هزینه عملیات ساخت",constructionOnlyCost),
-    moneyRow("هزینه شهرداری کل ساختمان",municipalityCost),moneyRow("هزینه کل پروژه (ساخت + زمین + شهرداری)",totalConstructionCost),
-    moneyRow("مبلغ فروش کل",totalSale),moneyRow("سود خالص",totalProfit)
-  ].join("");
-  document.getElementById("empty").style.display="none";
-  document.getElementById("resultContent").style.display="block";
+ const has=$('hasSetback').checked,count=has?n('setbackCount'):0, floors=n('floors');
+ const required=['length','width','density','landPrice','buildCost','salePrice','floors'];
+ if(has)for(let i=1;i<=count;i++)required.push('sf'+i);
+ if(required.some(id=>$(id).value.trim()==='')||required.some(id=>!Number.isFinite(n(id))))return error('لطفاً تمام ورودی‌های ضروری را تکمیل کنید.');
+ const vals=['length','width','setback','density','balconyLength','balconyWidth','storage','core','parking','basement','landPrice','buildCost','municipality','salePrice'];
+ if(vals.some(id=>!Number.isFinite(n(id))||n(id)<0)||n('length')<=0||n('width')<=0||n('density')>100||n('parking')>100||n('basement')>100||!Number.isInteger(floors)||floors<(has?1:2))return error('مقادیر را بررسی کنید؛ ابعاد باید مثبت، درصدها بین صفر تا ۱۰۰ و تعداد طبقات معتبر باشد.');
+ const land=n('length')*n('width'), setbackArea=n('edges')==1?n('setback')*n('width'):n('setback')*(.7*n('length')+n('width'));
+ const densityArea=land*n('density')/100, balcony=n('balconyLength')*n('balconyWidth'), gross=setbackArea+densityArea+balcony;
+ const storage=n('storage'),core=n('core'),normal=has?floors:floors-2;
+ const setbackAreas=has?Array.from({length:count},(_,i)=>n('sf'+(i+1))):[];
+ if(setbackAreas.some(a=>a<=0))return error('مساحت هر طبقه عقب‌روی باید بیشتر از صفر باشد.');
+ const grossSetback=setbackAreas.reduce((a,b)=>a+b,0), usefulNormal=gross+storage-core;
+ const parking=land*n('parking')/100, basement=land*n('basement')/100;
+ const totalGross=gross*normal+grossSetback+parking+basement;
+ const useful=usefulNormal*normal+setbackAreas.reduce((s,a)=>s+a+storage-core,0);
+ if(usefulNormal<0||useful<0)return error('مساحت مفید محاسبه‌شده منفی است؛ مساحت راه‌پله و آسانسور را بررسی کنید.');
+ const landCost=land*n('landPrice'),construction=totalGross*n('buildCost'),cost=landCost+construction+n('municipality'),sale=useful*n('salePrice'),profit=sale-cost,pct=cost?profit/cost*100:0;
+ $('profit').textContent=fmt(profit);$('profitPct').textContent=fmt(pct)+'٪';$('saleTotal').textContent=fmt(sale)+' تومان';$('costTotal').textContent=fmt(cost)+' تومان';$('usefulTotal').textContent=fmt(useful)+' مترمربع';$('summary').classList.toggle('negative',profit<0);
+ $('areaRows').innerHTML=[addRow('مساحت زمین',land),addRow('مساحت پیش‌آمدگی',setbackArea),addRow('مساحت تراکم مجاز',densityArea),addRow('مساحت بالکن',balcony),addRow('مساحت ناخالص هر طبقه عادی',gross),addRow('مساحت مفید هر طبقه عادی',usefulNormal),...setbackAreas.map((a,i)=>addRow('مساحت غیرمفید طبقه عقب‌روی '+fmt(i+1)+' + بالکن روباز',a)),addRow('تعداد طبقات عادی',normal,'طبقه'),addRow('تعداد طبقات عقب‌روی',count,'طبقه'),addRow('مساحت پارکینگ',parking),addRow('مساحت زیرزمین',basement),addRow('زیربنای ناخالص کل',totalGross),addRow('مساحت مفید کل',useful)].join('');
+ $('moneyRows').innerHTML=[moneyRow('هزینه زمین',landCost),moneyRow('هزینه عملیات ساخت',construction),moneyRow('هزینه شهرداری کل ساختمان',n('municipality')),moneyRow('هزینه کل پروژه',cost),moneyRow('مبلغ فروش کل',sale),moneyRow('سود خالص',profit)].join('');
+ $('empty').hidden=true;$('result').hidden=false;$('notice').style.display='none';
 }
-function exportPDF(){
-  const now = new Date();
-  const stamp = new Intl.DateTimeFormat("fa-IR",{dateStyle:"long",timeStyle:"short"}).format(now);
-  document.title = "گزارش سود و زیان ساخت - " + stamp;
-  if (window.AndroidBridge && AndroidBridge.printPage) { AndroidBridge.printPage(); } else { window.print(); }
-}
-function resetResults(){
-  updateSetbackFields();
-  document.getElementById("notice").style.display="none";
-  document.getElementById("empty").style.display="block";
-  document.getElementById("resultContent").style.display="none";
-}
-</script>
-</body>
-</html>
+function error(msg){$('notice').textContent=msg;$('notice').style.display='block';}
+function resetView(){$('empty').hidden=false;$('result').hidden=true;$('notice').style.display='none';setTimeout(makeSetbackInputs,0);}
+</script></body></html>
